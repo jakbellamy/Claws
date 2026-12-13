@@ -4,7 +4,10 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "reset-link": "node --env-file=.env.local scripts/reset-link.mjs",
+    "snapshot": "node --env-file=.env.local scripts/snapshot.mjs",
+    "restore": "node --env-file=.env.local scripts/restore.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

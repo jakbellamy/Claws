@@ -5,7 +5,8 @@ import { revalidatePath } from "next/cache";
 import { PEOPLE } from "@/santa.config";
 import { pool, ready } from "@/lib/db";
 import { redrawn } from "@/lib/redraw";
-import { clearSession, getSession, setSession } from "@/lib/auth";
+import { clearSession, getSession, safeEq, setSession } from "@/lib/auth";
+import { checkResetToken } from "@/lib/reset";
 
 export async function login(_: string, f: FormData): Promise<string> {
   const name = String(f.get("name"));
@@ -42,9 +43,10 @@ export async function saveWishlist(f: FormData) {
   redirect("/me");
 }
 
-export async function resetClaws() {
-  const me = await getSession();
-  if (!me) redirect("/");
+export async function resetClaws(f: FormData) {
+  const admin = process.env.ADMIN_SECRET;
+  const given = String(f.get("secret") ?? "");
+  if (!admin || !safeEq(given, admin)) redirect("/reset-claws?wrong=1");
   await ready();
   const c = await pool.connect();
   try {
@@ -145,4 +147,18 @@ export async function toggleLike(f: FormData) {
   if (!removed.rowCount)
     await pool.query(`INSERT INTO ${table} (${col}, name) VALUES ($1, $2) ON CONFLICT DO NOTHING`, [id, me]);
   redirect("/wall-of-flare");
+}
+
+export async function resetPassword(_: string, f: FormData): Promise<string> {
+  const pw = String(f.get("password"));
+  if (pw.length < 4) return "Pick a password (4+ chars).";
+  const ok = await checkResetToken(String(f.get("token")));
+  if (!ok) return "This reset link is invalid, expired or already used.";
+  const changed = await pool.query(
+    "UPDATE users SET password_hash=$3 WHERE name=$1 AND password_hash=$2",
+    [ok.name, ok.hash, await bcrypt.hash(pw, 10)]
+  );
+  if (!changed.rowCount) return "This reset link is invalid, expired or already used.";
+  await setSession(ok.name);
+  redirect("/me");
 }
