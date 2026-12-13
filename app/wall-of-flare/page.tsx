@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { pool, ready } from "@/lib/db";
 import { addComment, postToWall, removeFromWall, toggleLike } from "@/app/actions";
-import FlairCanvas from "../extras/flair-canvas";
+import WallComposer from "./wall-composer";
 
 const when = (d: Date | null) =>
   d
@@ -55,7 +55,7 @@ export default async function WallOfFlare() {
       <h1>wall of flare</h1>
       <details>
         <summary>add to the wall</summary>
-        <FlairCanvas save={postToWall} label="post" />
+        <WallComposer save={postToWall} />
       </details>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
         {rows.map((r) => (
@@ -73,9 +73,9 @@ export default async function WallOfFlare() {
               {" "}<Like kind="post" id={r.id} n={r.likes} liked={r.liked} />
             </figcaption>
             {comments.filter((c) => c.post_id === r.id).map((c) => (
-              <p key={c.id} style={{ margin: "4px 0" }}>
+              <div key={c.id} style={{ margin: "4px 0" }}>
                 <b>{c.name}</b> {c.body} <small>{when(c.created_at)}</small> <Like kind="comment" id={c.id} n={c.likes} liked={c.liked} />
-              </p>
+              </div>
             ))}
             <form action={addComment}>
               <input type="hidden" name="id" value={r.id} />

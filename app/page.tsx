@@ -19,6 +19,7 @@ export default async function Home() {
           <li key={n}><Link href={`/u/${encodeURIComponent(n)}`}>{n}</Link></li>
         ))}
       </ul>
+      <p><Link href="/wall-of-flare">Wall of flare</Link></p>
       <p><Link href="/extras">Extras</Link></p>
     </main>
   );

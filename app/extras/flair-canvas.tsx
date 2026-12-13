@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 
 const COLORS = ["red", "yellow", "blue", "black", "white", "grey", "brown", "green", "pink"];
 
-export default function FlairCanvas({ initial, save, label = "save" }: { initial?: string; save: (image: string) => Promise<void>; label?: string }) {
+export default function FlairCanvas({ initial, save, label = "save", jpeg = false }: { initial?: string; save: (image: string) => Promise<void>; label?: string; jpeg?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const last = useRef<[number, number] | null>(null);
   const [color, setColor] = useState("black");
@@ -72,7 +72,7 @@ export default function FlairCanvas({ initial, save, label = "save" }: { initial
       </p>
       <button onClick={() => setErase(true)} style={{ fontWeight: erase ? "bold" : "normal" }}>eraser</button>{" "}
       <button onClick={clear}>clear</button>{" "}
-      <button onClick={() => save(ref.current!.toDataURL("image/png"))}>{label}</button>
+      <button onClick={() => save(ref.current!.toDataURL(jpeg ? "image/jpeg" : "image/png", 0.85))}>{label}</button>
     </>
   );
 }

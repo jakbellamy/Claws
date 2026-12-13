@@ -109,7 +109,7 @@ export async function clearFlair() {
 export async function postToWall(image: string) {
   const me = await getSession();
   if (!me) redirect("/");
-  if (!image.startsWith("data:image/png;base64,") || image.length > 200000) return;
+  if (!/^data:image\/(png|jpeg);base64,/.test(image) || image.length > 200000) return;
   await ready();
   await pool.query("INSERT INTO wall (name, image) VALUES ($1, $2)", [me, image]);
   redirect("/wall-of-flare");
